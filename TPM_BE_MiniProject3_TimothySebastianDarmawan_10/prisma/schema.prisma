@@ -1,0 +1,33 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // Or postgresql, depending on your setup
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("user")
+  items     Item[]   // Relationship requirement 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// This is your [resource] for CRUD operations
+model Item {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  image       String?  // For file upload requirement 
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
